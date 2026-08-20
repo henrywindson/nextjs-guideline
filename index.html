@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next.js Coding Standards</title>
+<style>
+  :root{
+    --bg:#ffffff; --surface:#f7f7f8; --surface-2:#eef0f2; --ink:#16181d; --muted:#5c626e;
+    --line:#dfe2e7; --brand:#ff6b5a; --ok:#1d7a4d; --warn:#9a6400; --bad:#b3261e;
+    --ok-bg:#e6f4ec; --warn-bg:#fdf3e0; --bad-bg:#fbe9e7; --code:#f2f3f5; --info-bg:#e8f0fb; --info:#1f5fb4;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#111317; --surface:#181b21; --surface-2:#20242c; --ink:#e7e9ee; --muted:#9aa2b1;
+      --line:#2c313a; --brand:#ff6b5a; --ok:#5cd39a; --warn:#e6b45c; --bad:#ff8a80;
+      --ok-bg:#14291f; --warn-bg:#2b2314; --bad-bg:#2c1815; --code:#1c2027; --info-bg:#14202f; --info:#7fb2f0;
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0; background:var(--bg); color:var(--ink);
+    font:15px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;}
+  a{color:var(--brand); text-decoration:none}
+  a:hover{text-decoration:underline}
+  .shell{display:grid; grid-template-columns:266px minmax(0,1fr); max-width:1320px; margin:0 auto; gap:34px; padding:0 24px}
+  nav.toc{position:sticky; top:0; align-self:start; max-height:100vh; overflow-y:auto; padding:32px 0 48px; border-right:1px solid var(--line)}
+  nav.toc h4{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 10px}
+  nav.toc ol{list-style:none; margin:0; padding:0; counter-reset:s}
+  nav.toc li{counter-increment:s; margin:0}
+  nav.toc a{display:block; padding:5px 12px 5px 0; font-size:13.5px; color:var(--muted)}
+  nav.toc a:hover{color:var(--ink); text-decoration:none}
+  nav.toc a::before{content:counter(s) ". "; color:var(--brand); font-weight:600}
+  main{padding:40px 0 120px; min-width:0}
+  header.title{border-bottom:3px solid var(--brand); padding-bottom:20px; margin-bottom:14px}
+  h1{font-size:31px; line-height:1.2; margin:0 0 8px; letter-spacing:-.01em}
+  .sub{color:var(--muted); font-size:14px; margin:0}
+  h2{font-size:22px; margin:52px 0 14px; padding-top:18px; border-top:1px solid var(--line); letter-spacing:-.01em; scroll-margin-top:16px}
+  h3{font-size:16.5px; margin:28px 0 8px}
+  h4{font-size:13px; margin:20px 0 6px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+  p{margin:0 0 12px}
+  ul,ol{margin:0 0 12px; padding-left:22px}
+  li{margin:5px 0}
+  code,kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px;
+    background:var(--code); border:1px solid var(--line); border-radius:4px; padding:1px 5px}
+  pre{background:var(--code); border:1px solid var(--line); border-radius:8px; padding:14px 16px;
+    overflow-x:auto; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12.5px; line-height:1.6; margin:0 0 14px}
+  pre code{background:none; border:none; padding:0; font-size:12.5px}
+  .tablewrap{overflow-x:auto; border:1px solid var(--line); border-radius:10px; margin:0 0 18px}
+  table{border-collapse:collapse; width:100%; font-size:13.5px; min-width:620px}
+  th,td{text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{background:var(--surface-2); font-weight:600; white-space:nowrap; font-size:12px;
+     text-transform:uppercase; letter-spacing:.04em; color:var(--muted)}
+  tr:last-child td{border-bottom:none}
+  .callout{border:1px solid var(--line); border-left:4px solid var(--brand); background:var(--surface);
+    border-radius:8px; padding:14px 16px; margin:0 0 16px}
+  .callout p:last-child{margin-bottom:0}
+  .callout ol:last-child,.callout ul:last-child{margin-bottom:0}
+  .callout.warn{border-left-color:var(--warn); background:var(--warn-bg)}
+  .callout.bad{border-left-color:var(--bad); background:var(--bad-bg)}
+  .callout.ok{border-left-color:var(--ok); background:var(--ok-bg)}
+  .callout.info{border-left-color:var(--info); background:var(--info-bg)}
+  .callout .lbl{font-weight:700; font-size:12px; text-transform:uppercase; letter-spacing:.06em; display:block; margin-bottom:5px}
+  .grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:14px}
+  .box{border:1px solid var(--line); border-radius:8px; overflow:hidden}
+  .box .hd{font-size:12px; font-weight:700; padding:7px 12px; letter-spacing:.04em}
+  .box.no .hd{background:var(--bad-bg); color:var(--bad)}
+  .box.yes .hd{background:var(--ok-bg); color:var(--ok)}
+  .box pre{border:none; border-radius:0; margin:0; height:100%}
+  .tag{display:inline-block; padding:2px 8px; border-radius:999px; font-size:11.5px; font-weight:600; white-space:nowrap}
+  .t-ok{background:var(--ok-bg); color:var(--ok)}
+  .t-warn{background:var(--warn-bg); color:var(--warn)}
+  .t-bad{background:var(--bad-bg); color:var(--bad)}
+  .flow{border:1px solid var(--line); border-radius:10px; background:var(--surface); padding:18px; margin:0 0 18px; overflow-x:auto}
+  .flow pre{background:none; border:none; padding:0; margin:0; line-height:1.75}
+  hr{border:none; border-top:1px solid var(--line); margin:36px 0}
+  .lead{font-size:16px; color:var(--muted); margin:0 0 26px}
+  @media (max-width:960px){
+    .shell{grid-template-columns:1fr; padding:0 18px}
+    nav.toc{position:static; max-height:none; border-right:none; border-bottom:1px solid var(--line); padding-bottom:20px}
+    .grid2{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="toc">
+  <h4>Contents</h4>
+  <ol>
+    <li><a href="#use">How to use this</a></li>
+    <li><a href="#structure">App Router structure</a></li>
+    <li><a href="#files">Special files</a></li>
+    <li><a href="#groups">Route groups &amp; colocation</a></li>
+    <li><a href="#rsc">Server vs Client components</a></li>
+    <li><a href="#boundary">Placing the client boundary</a></li>
+    <li><a href="#fetch-server">Server-side data fetching</a></li>
+    <li><a href="#fetch-client">Client-side data fetching</a></li>
+    <li><a href="#caching">Caching &amp; revalidation</a></li>
+    <li><a href="#handlers">Route handlers</a></li>
+    <li><a href="#actions">Server actions &amp; mutations</a></li>
+    <li><a href="#auth">Auth &amp; protected routes</a></li>
+    <li><a href="#navigation">Navigation &amp; params</a></li>
+    <li><a href="#metadata">Metadata &amp; titles</a></li>
+    <li><a href="#browser">Browser-only code</a></li>
+    <li><a href="#env">Environment variables</a></li>
+    <li><a href="#assets">Images, fonts, static files</a></li>
+    <li><a href="#styling">Styling &amp; theming</a></li>
+    <li><a href="#errors">Errors &amp; not-found</a></li>
+    <li><a href="#middleware">Middleware</a></li>
+    <li><a href="#perf">Performance</a></li>
+    <li><a href="#build">Build &amp; deployment</a></li>
+    <li><a href="#version">Version upgrades</a></li>
+    <li><a href="#page">Building a page</a></li>
+    <li><a href="#review">Review checklist</a></li>
+  </ol>
+</nav>
+<main>
+<header class="title">
+  <h1>Next.js Coding Standards</h1>
+  <p class="sub">Next.js App Router · React Server Components · Route handlers &nbsp;•&nbsp; A reusable convention set for any Next.js app</p>
+</header>
+
+<p class="lead">This document covers what is <strong>specific to Next.js</strong>: the App Router, server versus client components,
+data fetching and caching, environment variables, and the mistakes that only appear when React runs on a server.
+All the general React rules — component design, state, hooks, forms, accessibility — still apply; read the
+React standards alongside this.</p>
+
+<h2 id="use">1. How to use this document</h2>
+
+<ul>
+  <li><span class="tag t-bad">MUST NOT</span> — breaks the build or leaks data. No exceptions.</li>
+  <li><span class="tag t-warn">SHOULD</span> — the expected way; deviate only with a written reason.</li>
+  <li><span class="tag t-ok">TIP</span> — helpful, not mandatory.</li>
+</ul>
+
+<div class="callout warn">
+  <span class="lbl">Read this first</span>
+  <p>In Next.js, your components run in <strong>two different places</strong>. Code that works in a normal React app can crash
+  the production build here simply because it touched <code>window</code> during server rendering. Most Next-specific bugs come
+  from one question: <em>is this running on the server or in the browser?</em></p>
+</div>
+
+<h2 id="structure">2. App Router structure</h2>
+
+<pre><code>app/
+├── layout.jsx                  # root layout: html/body, providers, fonts (required)
+├── page.jsx                    # "/"
+├── globals.css
+├── (marketing)/                # route group — organises files, not the URL
+│   ├── layout.jsx              # shared chrome for public pages
+│   ├── about/page.jsx          # "/about"
+│   └── pricing/page.jsx        # "/pricing"
+├── (app)/                      # authenticated area
+│   ├── layout.jsx              # auth guard + sidebar shell
+│   ├── orders/
+│   │   ├── page.jsx            # "/orders"      ← container
+│   │   ├── loading.jsx         # streamed skeleton
+│   │   ├── error.jsx           # error boundary for this segment
+│   │   └── _components/        # private to this route, not routable
+│   │       ├── OrdersTable.jsx
+│   │       └── OrderFormModal.jsx
+│   └── orders/[id]/page.jsx    # "/orders/:id"
+├── api/                        # route handlers (server endpoints)
+│   └── health/route.js
+components/                     # shared across routes (ui/, layout/)
+lib/                            # api client, constants, formatters, validators
+hooks/  ·  context/  ·  public/</code></pre>
+
+<h4>Rules</h4>
+<ul>
+  <li><strong>App Router only.</strong> Never add a <code>pages/</code> directory to a project using <code>app/</code> — mixing the two
+      splits routing, layouts and data fetching into two incompatible mental models.</li>
+  <li>Route folders are lowercase and kebab-case, because the folder name <em>is</em> the URL.</li>
+  <li>Only the special files (see below) are routable. Everything else in a route folder must live under <code>_components/</code>
+      or be imported from outside.</li>
+  <li>Shared components live outside <code>app/</code> (or in a top-level <code>components/</code> folder) so route folders stay about routing.</li>
+</ul>
+
+<h2 id="files">3. Special files</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>File</th><th>What it does</th><th>Use it for</th></tr>
+<tr><td><code>layout.jsx</code></td><td>Wraps all child routes; does not re-render on navigation between them</td><td>Chrome (sidebar, header), providers, per-section guards</td></tr>
+<tr><td><code>template.jsx</code></td><td>Like a layout but remounts on every navigation</td><td>Enter animations, per-navigation state resets. Rare</td></tr>
+<tr><td><code>page.jsx</code></td><td>The route's UI</td><td>One per URL</td></tr>
+<tr><td><code>loading.jsx</code></td><td>Instant fallback while the segment streams</td><td>Skeletons that match the final layout</td></tr>
+<tr><td><code>error.jsx</code></td><td>Client error boundary for the segment</td><td>Friendly message plus a retry action</td></tr>
+<tr><td><code>not-found.jsx</code></td><td>Rendered by <code>notFound()</code> or an unmatched route</td><td>404 UI</td></tr>
+<tr><td><code>route.js</code></td><td>An HTTP endpoint instead of a page</td><td>Webhooks, proxies, server-only APIs</td></tr>
+</table>
+</div>
+
+<ul>
+  <li>Give every data-heavy segment a <code>loading.jsx</code>. Without one, navigation appears frozen until data resolves.</li>
+  <li>Give every segment that fetches an <code>error.jsx</code>, so one failure does not blank the whole app.</li>
+  <li>Keep the root layout minimal: html/body, fonts, global providers. Section-specific chrome belongs in a nested layout.</li>
+</ul>
+
+<h2 id="groups">4. Route groups &amp; colocation</h2>
+
+<ul>
+  <li><code>(name)</code> folders group routes <strong>without adding a URL segment</strong>. Use them to give different areas
+      different layouts — public pages versus the authenticated app.</li>
+  <li><code>_folder</code> is excluded from routing entirely. Use <code>_components/</code> for components private to one route.</li>
+  <li><code>[id]</code> is a dynamic segment, <code>[...slug]</code> a catch-all. Keep parameter names meaningful: <code>[orderId]</code>
+      reads better than <code>[id]</code> in nested routes.</li>
+  <li>Colocate what belongs to one route with that route; promote a component to the shared folder only when a second route needs it.</li>
+</ul>
+
+<div class="callout info">
+  <span class="lbl">Why colocation matters more here</span>
+  <p>Because folders are URLs, the natural temptation is to dump every component into a global folder. Resist it: a route folder
+  that contains its own private components can be understood, moved or deleted as a unit.</p>
+</div>
+
+<h2 id="rsc">5. Server vs Client components</h2>
+
+<p><strong>Every component is a Server Component unless it says otherwise.</strong> Adding <code>'use client'</code> at the top of a file
+marks it — and everything it imports — as client code that ships to the browser.</p>
+
+<div class="tablewrap">
+<table>
+<tr><th></th><th>Server Component (default)</th><th>Client Component (<code>'use client'</code>)</th></tr>
+<tr><td>Runs</td><td>On the server, at request or build time</td><td>On the server for the initial HTML, then in the browser</td></tr>
+<tr><td>Can use</td><td><code>async/await</code>, database and secret-bearing calls, server-only libraries</td><td>Hooks, event handlers, browser APIs, context</td></tr>
+<tr><td>Cannot use</td><td><code>useState</code>, <code>useEffect</code>, event handlers, <code>window</code></td><td>Secrets, direct database access, server-only modules</td></tr>
+<tr><td>Bundle cost</td><td>Zero — never shipped to the browser</td><td>Ships to the browser, including its dependencies</td></tr>
+</table>
+</div>
+
+<h4>Rules</h4>
+<ul>
+  <li>Add <code>'use client'</code> <strong>only where it is needed</strong>: interactivity, hooks, browser APIs, or a library that requires them.</li>
+  <li><code>'use client'</code> is the first line of the file, above all imports.</li>
+  <li><strong>Never put a secret in a client component</strong> — API keys, tokens and private URLs in client code are public.</li>
+  <li>You cannot pass functions, class instances or non-serialisable values from a server component to a client component. Pass plain data.</li>
+  <li>A client component may render server components only by receiving them as <code>children</code>, not by importing them.</li>
+</ul>
+
+<h2 id="boundary">6. Placing the client boundary</h2>
+
+<div class="callout bad">
+  <span class="lbl">The most common architectural mistake</span>
+  <p>Marking a top-level layout or page <code>'use client'</code> "because something inside needs state". That pushes the entire
+  subtree — and every dependency it imports — into the browser bundle, and you lose server rendering for the whole page.</p>
+</div>
+
+<div class="grid2">
+  <div class="box no"><div class="hd">WRONG</div>
+<pre><code>'use client';           // whole page is now client
+
+export default function OrdersPage() {
+    const [open, setOpen] = useState(false);
+    return (
+        &lt;div&gt;
+            &lt;HeavyStaticSummary /&gt;   {/* shipped too */}
+            &lt;button onClick={() =&gt; setOpen(true)}&gt;New&lt;/button&gt;
+        &lt;/div&gt;
+    );
+}</code></pre></div>
+  <div class="box yes"><div class="hd">CORRECT</div>
+<pre><code>// server component — no directive
+export default async function OrdersPage() {
+    const summary = await getSummary();
+    return (
+        &lt;div&gt;
+            &lt;HeavyStaticSummary data={summary} /&gt;
+            &lt;NewOrderButton /&gt;   {/* only this is 'use client' */}
+        &lt;/div&gt;
+    );
+}</code></pre></div>
+</div>
+
+<ul>
+  <li><strong>Push the boundary down.</strong> Make the small interactive piece a client component, not its parent.</li>
+  <li>Keep data fetching and static markup on the server; keep only handlers, state and effects on the client.</li>
+  <li>Providers (theme, toast, auth) are client components — mount them in the root layout and keep them thin, so they wrap
+      children without forcing those children to be client code.</li>
+  <li>Before adding the directive, ask: <em>what exactly needs the browser here, and can I isolate it?</em></li>
+</ul>
+
+<h2 id="fetch-server">7. Server-side data fetching</h2>
+
+<pre><code>// a server component — no useEffect, no loading flag
+export default async function OrdersPage({ searchParams }) {
+    const { page = '1', status = '' } = await searchParams;
+    const orders = await getOrders({ page, status });   // runs on the server
+
+    return &lt;OrdersTable rows={orders.items} /&gt;;
+}</code></pre>
+
+<ul>
+  <li><strong>Prefer fetching on the server</strong> for initial page data: no loading spinner, no client waterfall, no data-fetching
+      code in the bundle, and the credentials never reach the browser.</li>
+  <li>Fetch where the data is used. Two components needing the same request can both call it — the framework de-duplicates
+      identical requests within one render pass — rather than drilling props through five levels.</li>
+  <li>Run independent requests concurrently with <code>Promise.all</code>. Sequential <code>await</code>s create a waterfall and are the
+      most common cause of a slow first render.</li>
+  <li>Wrap slow, non-critical sections in <code>&lt;Suspense&gt;</code> so the rest of the page streams immediately.</li>
+  <li>Keep fetch logic in a shared module rather than writing raw calls inside page components.</li>
+  <li>Dynamic APIs such as route params, search params, cookies and headers are asynchronous in current versions —
+      <code>await</code> them, and check your version's requirements rather than assuming.</li>
+</ul>
+
+<h2 id="fetch-client">8. Client-side data fetching</h2>
+
+<p>Use it for data that depends on interaction — filters, pagination, polling, anything behind a browser-only token.</p>
+
+<div class="callout bad">
+  <span class="lbl">Never</span>
+  <p>Never call <code>fetch</code> directly from a component. Route every browser request through one client module that owns the
+  base URL, auth header, token refresh, error normalisation and envelope unwrapping.</p>
+</div>
+
+<ul>
+  <li>The container owns the query state and the loader; children receive data as props (see the React standards).</li>
+  <li>Always <code>try / catch / finally</code>, and clear the loading flag in <code>finally</code>.</li>
+  <li>Keep filters and pagination in the URL query string where sensible, so a view can be shared and survives a refresh.</li>
+  <li>Refresh tokens are safest in httpOnly cookies. If an access token must live in browser storage, keep it short-lived and never log it.</li>
+  <li>For heavier apps, adopt one data-fetching library with caching and use it everywhere — never mix two.</li>
+</ul>
+
+<h2 id="caching">9. Caching &amp; revalidation</h2>
+
+<div class="callout warn">
+  <span class="lbl">Know your version's defaults</span>
+  <p>Caching defaults have changed significantly between major versions — what was cached automatically in one release is
+  uncached in the next. <strong>Check the defaults for the version you are on</strong> instead of assuming, and be explicit at every
+  fetch site so behaviour does not silently change on upgrade.</p>
+</div>
+
+<ul>
+  <li>Be explicit about caching per request: a fixed lifetime for reference data, no caching for user-specific or fast-moving data.</li>
+  <li><strong>Never cache a personalised response.</strong> A cached page containing one user's data can be served to another —
+      the most damaging caching bug there is.</li>
+  <li>Use tag-based or path-based revalidation after a mutation so users see their own change immediately.</li>
+  <li>Static-render what is truly public (marketing pages, docs); render dynamically anything that depends on the user.</li>
+  <li>Reading cookies or headers opts a route into dynamic rendering. That is correct for authenticated pages — just know it happened.</li>
+  <li>After a mutation, refresh the affected view rather than mutating local state and hoping the server agrees.</li>
+</ul>
+
+<h2 id="handlers">10. Route handlers</h2>
+
+<pre><code>// app/api/orders/route.js
+export async function GET(request) {
+    const { searchParams } = new URL(request.url);
+    // validate input, check auth, call the service, return Response.json(...)
+}</code></pre>
+
+<ul>
+  <li>Use route handlers for webhooks, proxying a request that must hide a secret, file streaming, and small server-only endpoints.</li>
+  <li><strong>They are public HTTP endpoints.</strong> Authenticate, authorize, validate input and rate-limit them exactly like any
+      backend route — being "inside the frontend project" protects nothing.</li>
+  <li>Do not rebuild your backend here. If the logic belongs to a domain service, call the backend instead of duplicating it.</li>
+  <li>Return proper status codes and a consistent JSON shape, matching the rest of your API.</li>
+  <li>Never leak an internal error message or stack trace to the client.</li>
+</ul>
+
+<h2 id="actions">11. Server actions &amp; mutations</h2>
+
+<ul>
+  <li>Server actions are convenient for form submissions that live entirely inside the app.</li>
+  <li><strong>Treat every action as a public endpoint</strong>: it is callable by anyone who can reach the page. Re-check authentication,
+      authorization and input validation inside the action — never rely on the UI having hidden the button.</li>
+  <li>Validate with a schema, exactly as you would a backend request body.</li>
+  <li>Revalidate the affected path or tag at the end of the action so the UI reflects the change.</li>
+  <li>Keep actions thin; put real logic in a shared module so it can be tested without the framework.</li>
+  <li>Pick one mutation style per project — actions or an API client — and use it consistently. Two parallel styles doubles the
+      surface everyone has to learn.</li>
+</ul>
+
+<h2 id="auth">12. Auth &amp; protected routes</h2>
+
+<ul>
+  <li>Group authenticated routes under one route group with a layout that performs the guard, rather than repeating a check in every page.</li>
+  <li><strong>Guard on the server</strong> where possible: read the session, and redirect before rendering. A client-side redirect flashes
+      protected content first.</li>
+  <li>Client-side guards are UX, not security. The server (and your backend API) enforces the real rules on every request.</li>
+  <li>While the session is resolving, render a neutral loading state — never protected content.</li>
+  <li>Never decode a token in the browser and treat the result as trusted. Use it for display and menu visibility only.</li>
+  <li>On logout, clear tokens, unsubscribe from anything device-bound, then redirect — in that order, since those endpoints need the token.</li>
+</ul>
+
+<h2 id="navigation">13. Navigation &amp; params</h2>
+
+<ul>
+  <li>Use the framework's <code>Link</code> for internal navigation — it prefetches and preserves client state.
+      A plain <code>&lt;a&gt;</code> forces a full reload.</li>
+  <li>Programmatic navigation uses the router hook, and only inside client components.</li>
+  <li>Read route parameters from the page's props on the server; use the navigation hooks in client components.</li>
+  <li><strong>Treat every parameter as untrusted input.</strong> Validate ids and query values before using them.</li>
+  <li>Keep shareable view state (filters, page, tab) in the query string; keep ephemeral UI state (open modal) in component state.</li>
+  <li>Use <code>replace</code> instead of <code>push</code> for filter updates, so the back button does not step through every keystroke.</li>
+</ul>
+
+<h2 id="metadata">14. Metadata &amp; titles</h2>
+
+<ul>
+  <li>Export metadata from layouts and pages rather than setting the document title manually in an effect.</li>
+  <li>Every public page needs a title, description, and social preview tags. Set sensible defaults in the root layout and override per page.</li>
+  <li>Use the dynamic metadata function for pages whose title depends on data (a record name, for example).</li>
+  <li>Set canonical URLs on public pages to avoid duplicate-content problems.</li>
+  <li>For an internal application, a single source of route titles keeps the header and the browser tab in sync — do not
+      duplicate the title inside the page body as well.</li>
+</ul>
+
+<h2 id="browser">15. Browser-only code</h2>
+
+<div class="callout bad">
+  <span class="lbl">The classic production crash</span>
+  <p>A module that touches <code>window</code>, <code>document</code>, <code>navigator</code> or <code>localStorage</code> at
+  <strong>import time</strong> will throw during server rendering. It often works in dev and fails only at build or on the first
+  server request — which is the worst time to find out.</p>
+</div>
+
+<div class="grid2">
+  <div class="box no"><div class="hd">WRONG</div>
+<pre><code>import { getMessaging } from 'firebase/messaging';
+const messaging = getMessaging();   // runs on import
+
+const theme = localStorage.getItem('theme');  // no window on server</code></pre></div>
+  <div class="box yes"><div class="hd">CORRECT</div>
+<pre><code>export const initMessaging = async () =&gt; {
+    if (typeof window === 'undefined') return null;
+    const { getMessaging } = await import('firebase/messaging');
+    return getMessaging();
+};
+
+useEffect(() =&gt; {
+    setTheme(localStorage.getItem('theme'));
+}, []);</code></pre></div>
+</div>
+
+<ul>
+  <li>Access browser APIs inside <code>useEffect</code> or an event handler — never during render or at module scope.</li>
+  <li>Import browser-only libraries dynamically inside a function, or load the component with SSR disabled.</li>
+  <li>Guard with <code>typeof window === 'undefined'</code> in shared modules that both sides import.</li>
+  <li><strong>Beware hydration mismatches:</strong> rendering a value that differs between server and client — a date, a random id,
+      a stored preference — produces a hydration error. Render the neutral value first, then update in an effect.</li>
+  <li>Files in the public folder are not bundled, so they cannot read build-time variables. Pass configuration to them explicitly
+      (for example via query parameters at registration time).</li>
+</ul>
+
+<h2 id="env">16. Environment variables</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>Kind</th><th>Visibility</th><th>Rules</th></tr>
+<tr><td>Server-only (no public prefix)</td><td>Never sent to the browser</td><td>Use for secrets, API keys, database URLs. Only readable in server components, route handlers and actions</td></tr>
+<tr><td>Public (prefixed)</td><td>Inlined into the browser bundle at build time</td><td>Use only for values that are safe to publish</td></tr>
+</table>
+</div>
+
+<div class="callout bad">
+  <span class="lbl">Two rules that cause real incidents</span>
+  <ol>
+    <li><strong>A public-prefixed variable is public.</strong> Anyone can read it in the shipped JavaScript. Never put a secret behind
+    the prefix "because the frontend needs it" — if the frontend needs it, proxy the call through a route handler instead.</li>
+    <li><strong>Public variables are baked in at build time</strong>, not read at runtime. A container built without them ships with
+    empty values, and changing one requires a rebuild — pass them as build arguments in CI and Docker.</li>
+  </ol>
+</div>
+
+<ul>
+  <li>Never import a server-only module into a client component. If a secret is even reachable from client code, treat it as leaked.</li>
+  <li>Document every variable in <code>.env.example</code> with a placeholder, in the same commit that introduces it.</li>
+  <li>Validate required variables at startup and fail loudly, rather than rendering a subtly broken page.</li>
+</ul>
+
+<h2 id="assets">17. Images, fonts &amp; static files</h2>
+
+<ul>
+  <li>Use the framework's image component for content images: it handles sizing, modern formats and lazy loading.
+      Always set dimensions or a fill container to prevent layout shift, and always write meaningful <code>alt</code> text.</li>
+  <li>Mark only genuinely above-the-fold images as priority; marking everything priority defeats the purpose.</li>
+  <li>Configure allowed remote image hosts explicitly — never open it to arbitrary domains.</li>
+  <li>Use the built-in font loading so fonts are self-hosted and preloaded; avoid render-blocking third-party font requests.</li>
+  <li>Files in the public folder are served as-is and are cached aggressively — version filenames when content changes.</li>
+  <li>Compress assets before committing them.</li>
+</ul>
+
+<h2 id="styling">18. Styling &amp; theming</h2>
+
+<ul>
+  <li>Utility classes only, with global styles imported once in the root layout.</li>
+  <li>Class-based theming is the safest approach for dark mode: a class on the root element drives every variant, so users can
+      override the system preference.</li>
+  <li><strong>Prevent the theme flash:</strong> apply the stored preference in a small inline script before first paint. Reading it in an
+      effect means a visible flash of the wrong theme on every load.</li>
+  <li>One theme provider owns the toggle; nothing else may set the theme class.</li>
+  <li>Design tokens in the config; never raw hex values in components.</li>
+</ul>
+
+<h2 id="errors">19. Errors &amp; not-found</h2>
+
+<ul>
+  <li>Add an <code>error.jsx</code> to each major segment: a friendly message plus a retry action, never a stack trace.</li>
+  <li>Add a global error boundary for failures in the root layout itself.</li>
+  <li>Call the framework's <code>notFound()</code> helper when a record does not exist, so the proper 404 UI and status are returned —
+      do not render "not found" text with a 200 status.</li>
+  <li>Log errors to your monitoring service from the boundary; the user sees a sentence, you see the detail.</li>
+  <li>Distinguish "expected" failures (validation, 404, permission) from crashes. Expected failures are UI states, not error boundaries.</li>
+</ul>
+
+<h2 id="middleware">20. Middleware</h2>
+
+<ul>
+  <li>Middleware runs before every matching request. Keep it tiny: redirects, locale routing, a cheap session presence check, headers.</li>
+  <li><strong>Match narrowly.</strong> A broad matcher runs on static assets too and slows down every request.</li>
+  <li>No database calls, no heavy libraries, no secrets-dependent logic in middleware — it runs in a constrained runtime with a strict budget.</li>
+  <li>Middleware is a routing convenience, not an authorization layer. The real check belongs in the layout, the handler, and the backend.</li>
+</ul>
+
+<h2 id="perf">21. Performance</h2>
+
+<ul>
+  <li>Keep the client bundle small: the fewer <code>'use client'</code> files, the less JavaScript ships.</li>
+  <li>Dynamically import heavy, rarely-used client components (charts, editors, rich text, maps).</li>
+  <li>Parallelise server requests; avoid sequential awaits that create waterfalls.</li>
+  <li>Stream with <code>&lt;Suspense&gt;</code> so a slow section does not hold up the whole page.</li>
+  <li>Static-render what can be static; cache deliberately, and never cache personalised output.</li>
+  <li>Watch the build output: it reports which routes are static and dynamic, and how large each bundle is. Read it before shipping.</li>
+  <li>Measure Core Web Vitals on a real device, not only on a fast laptop.</li>
+</ul>
+
+<h2 id="build">22. Build &amp; deployment</h2>
+
+<ul>
+  <li><strong>The production build is the real test.</strong> Plenty of mistakes — server/client boundary errors, browser APIs at import
+      time, missing environment variables — only appear at build time. Run the build locally before pushing anything substantial,
+      and run it in CI on every pull request.</li>
+  <li>Pass public build-time variables as build arguments in Docker and CI; a build without them ships broken values.</li>
+  <li>Keep dev-only tooling out of the production bundle.</li>
+  <li>Never ignore build or type errors via config flags to "get a deploy out" — that setting outlives the emergency and hides real breakage.</li>
+</ul>
+
+<h2 id="version">23. Version upgrades</h2>
+
+<div class="callout warn">
+  <span class="lbl">Assume nothing across major versions</span>
+  <p>Next.js changes meaningful defaults between majors — caching behaviour, async dynamic APIs, routing details, minimum React
+  version. Code that is idiomatic in one major can be wrong in the next.</p>
+</div>
+
+<ul>
+  <li>Before writing code, confirm which major version the project uses and read that version's documentation — not a blog post
+      about an older one.</li>
+  <li>On upgrade, run the official codemods, then re-read the caching and dynamic-API sections specifically; those are where behaviour
+      changes silently rather than loudly.</li>
+  <li>Pin the framework version in the lockfile and upgrade deliberately, never as a side effect of installing something else.</li>
+  <li>Be explicit at every call site — caching options, awaited params — so an upgrade does not change behaviour behind your back.</li>
+</ul>
+
+<h2 id="page">24. Building a page — the order of work</h2>
+
+<ol>
+  <li><strong>Decide the segment</strong>: which route group, which layout, whether the URL needs a dynamic parameter.</li>
+  <li><strong>Decide server or client</strong> for the page itself. Default to server; add a client boundary only around interactive parts.</li>
+  <li><strong>Fetch initial data on the server</strong> where possible; use the client API module for interaction-driven data.</li>
+  <li><strong>Add <code>loading.jsx</code> and <code>error.jsx</code></strong> for the segment.</li>
+  <li><strong>Build presentation components</strong> in <code>_components/</code>, one responsibility each, reusing shared primitives.</li>
+  <li><strong>Export metadata</strong> for the route.</li>
+  <li><strong>Guard access</strong> in the layout if the route is protected, on the server.</li>
+  <li><strong>Handle all states</strong>: loading, empty, error, and no-permission.</li>
+  <li><strong>Run the production build</strong> and check the route appears as expected (static or dynamic) with a sane bundle size.</li>
+  <li><strong>Self-review</strong> against section 25.</li>
+</ol>
+
+<h2 id="review">25. Review checklist — common mistakes</h2>
+
+<div class="tablewrap">
+<table>
+<tr><th>Mistake</th><th>Do this instead</th></tr>
+<tr><td><code>'use client'</code> on a whole page or layout for one button</td><td>push the boundary down to the interactive component</td></tr>
+<tr><td>Browser API used at module scope or during render</td><td>move it into an effect, or import the module dynamically</td></tr>
+<tr><td>Browser-only library imported at the top level</td><td>dynamic import inside a function, or disable SSR for that component</td></tr>
+<tr><td>Secret behind a public-prefixed variable</td><td>keep it server-side and proxy through a route handler</td></tr>
+<tr><td>Server-only module imported into a client component</td><td>keep the boundary clean; pass plain data instead</td></tr>
+<tr><td>Personalised response cached</td><td>render dynamically; never cache per-user output</td></tr>
+<tr><td>Relying on cache defaults</td><td>set the caching option explicitly at each fetch site</td></tr>
+<tr><td>Route handler or server action without auth and validation</td><td>authenticate, authorize and validate — it is a public endpoint</td></tr>
+<tr><td>Auth check only on the client</td><td>guard on the server in the layout; the API enforces it too</td></tr>
+<tr><td>Sequential awaits for independent data</td><td><code>Promise.all</code></td></tr>
+<tr><td>No <code>loading.jsx</code> on a slow segment</td><td>add a skeleton that matches the final layout</td></tr>
+<tr><td>No <code>error.jsx</code> on a fetching segment</td><td>add a boundary with a retry action</td></tr>
+<tr><td>"Not found" text returned with a 200 status</td><td>call <code>notFound()</code></td></tr>
+<tr><td>Title set in an effect</td><td>export metadata from the page or layout</td></tr>
+<tr><td>Plain <code>&lt;a&gt;</code> for internal navigation</td><td>the framework's <code>Link</code></td></tr>
+<tr><td>Route or query parameter trusted without validation</td><td>validate it like any other client input</td></tr>
+<tr><td>Theme applied in an effect (visible flash)</td><td>inline script before first paint</td></tr>
+<tr><td>Raw <code>&lt;img&gt;</code> with no dimensions</td><td>the image component with explicit sizing and <code>alt</code></td></tr>
+<tr><td>Broad middleware matcher</td><td>match only the paths that need it</td></tr>
+<tr><td>Build or type errors suppressed in config</td><td>fix the error; never ship with the check disabled</td></tr>
+<tr><td>Only tested with the dev server</td><td>run the production build before pushing</td></tr>
+<tr><td>A <code>pages/</code> directory added to an App Router project</td><td>stay on one router</td></tr>
+</table>
+</div>
+
+<hr>
+<p class="sub">When a rule does not fit your case, raise it before you deviate. A one-sentence answer now is cheaper than a rewrite later.</p>
+</main>
+</div>
+</body>
+</html>
